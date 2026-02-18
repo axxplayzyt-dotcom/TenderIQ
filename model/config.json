@@ -1,0 +1,39 @@
+{
+  "model_name": "distilbert-base-uncased",
+  "max_len": 128,
+  "score_columns": [
+    "price_score",
+    "experience_score",
+    "timeline_score",
+    "compliance_score",
+    "total_score"
+  ],
+  "label_min": [
+    5.0,
+    7.5,
+    31.200000762939453,
+    64.9000015258789,
+    37.099998474121094
+  ],
+  "label_max": [
+    95.80000305175781,
+    98.80000305175781,
+    98.69999694824219,
+    94.9000015258789,
+    82.0
+  ],
+  "num_scores": 5,
+  "hidden_size": 768,
+  "training_history": {
+    "train_loss": [
+      0.04774725463613868,
+      0.0180997692681849,
+      0.01653090548887849
+    ],
+    "val_loss": [
+      0.01539754087016696,
+      0.014260026493242808,
+      0.013760273463077961
+    ]
+  }
+}

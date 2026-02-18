@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TenderAI - Evaluation Dashboard</title>
+    <meta name="description" content="Upload tender bids, evaluate vendors with AI, view scores and ranking charts, and compare bidders.">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/lucide-static/font/lucide.css" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="nav-container">
+            <a href="/static/index.html" class="nav-brand">
+                <i class="icon-zap"></i>
+                <span>TenderAI</span>
+            </a>
+            <div class="nav-links">
+                <a href="/static/index.html" class="nav-link">
+                    <i class="icon-arrow-left"></i>
+                    Back to Home
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <h1 class="header-title">Tender Evaluation Dashboard</h1>
+                <p class="header-subtitle">Upload bids, analyze with AI, and make data-driven procurement decisions</p>
+            </div>
+        </header>
+
+        <!-- Upload Section -->
+        <section class="section upload-section" id="uploadSection">
+            <div class="section-header">
+                <div class="section-title-group">
+                    <i class="icon-upload section-icon"></i>
+                    <h2 class="section-title">Upload Tender Bids</h2>
+                </div>
+                <p class="section-description">Upload a JSON file containing one or more bid objects to begin evaluation</p>
+            </div>
+            
+            <div class="dropzone" id="dropzone">
+                <div class="dropzone-content">
+                    <i class="icon-file-up dropzone-icon"></i>
+                    <p class="dropzone-text">Drag and drop your file here</p>
+                    <p class="dropzone-subtext">or</p>
+                    <label class="btn btn-primary" for="fileInput">
+                        <i class="icon-folder"></i>
+                        Browse Files
+                    </label>
+                    <input type="file" id="fileInput" accept=".json,.txt" hidden>
+                    <p class="dropzone-hint">Supported formats: JSON, TXT</p>
+                </div>
+            </div>
+            
+            <div class="upload-status" id="uploadStatus"></div>
+            
+            <div class="sample-action">
+                <button class="btn btn-secondary" id="loadSampleBtn">
+                    <i class="icon-zap"></i>
+                    Load Sample Dataset
+                </button>
+            </div>
+        </section>
+
+        <!-- Loading Spinner -->
+        <div class="loader-overlay" id="loader" style="display:none;">
+            <div class="loader-content">
+                <div class="spinner"></div>
+                <p class="loader-text">Evaluating bids with AI model...</p>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <section class="section results-section" id="resultsSection" style="display:none;">
+            <div class="section-header">
+                <div class="section-title-group">
+                    <i class="icon-bar-chart section-icon"></i>
+                    <h2 class="section-title">Evaluation Results</h2>
+                </div>
+            </div>
+            
+            <div class="stats-grid" id="statsBar"></div>
+            
+            <div class="table-container">
+                <table class="results-table" id="resultsTable">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Company Name</th>
+                            <th>Price Score</th>
+                            <th>Experience</th>
+                            <th>Reliability</th>
+                            <th>Timeline</th>
+                            <th>Total Score</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultsBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Chart Section -->
+        <section class="section chart-section" id="chartSection" style="display:none;">
+            <div class="section-header">
+                <div class="section-title-group">
+                    <i class="icon-line-chart section-icon"></i>
+                    <h2 class="section-title">Performance Comparison</h2>
+                </div>
+                <p class="section-description">Visual breakdown of vendor scores across all evaluation criteria</p>
+            </div>
+            
+            <div class="chart-wrapper">
+                <canvas id="rankChart"></canvas>
+            </div>
+        </section>
+
+        <!-- Comparison Section -->
+        <section class="section compare-section" id="compareSection" style="display:none;">
+            <div class="section-header">
+                <div class="section-title-group">
+                    <i class="icon-scale section-icon"></i>
+                    <h2 class="section-title">AI Decision Explanation</h2>
+                </div>
+                <p class="section-description">Compare any two bidders to understand the AI's ranking decision</p>
+            </div>
+            
+            <div class="compare-controls">
+                <div class="compare-input-group">
+                    <label class="compare-label">First Bidder</label>
+                    <select id="bidderA" class="compare-select">
+                        <option value="">Select bidder A</option>
+                    </select>
+                </div>
+                
+                <div class="compare-divider">
+                    <span class="vs-badge">VS</span>
+                </div>
+                
+                <div class="compare-input-group">
+                    <label class="compare-label">Second Bidder</label>
+                    <select id="bidderB" class="compare-select">
+                        <option value="">Select bidder B</option>
+                    </select>
+                </div>
+                
+                <button class="btn btn-primary" id="compareBtn">
+                    <i class="icon-search"></i>
+                    Compare
+                </button>
+            </div>
+            
+            <div class="explanation-container">
+                <pre class="explanation-text" id="explanationBox">Select two bidders above and click Compare to see the AI explanation</pre>
+            </div>
+        </section>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
