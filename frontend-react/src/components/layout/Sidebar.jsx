@@ -1,16 +1,18 @@
-import React from 'react';
-import { Box, Typography, List, ListItemButton, ListItemIcon, ListItemText, Divider, Avatar, IconButton, Tooltip } from '@mui/material';
+import React, { useState } from 'react';
+import { Box, Typography, List, ListItemButton, ListItemIcon, ListItemText, Divider, Avatar, IconButton, Tooltip, Collapse } from '@mui/material';
 import {
     CloudUpload, Assessment, History, Analytics,
-    Settings, Logout, Shield, CloudSync,
+    Settings, Logout, Shield, CloudSync, ExpandLess, ExpandMore, AutoAwesome
 } from '@mui/icons-material';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { tokens } from '../../theme';
+
 import { useAuth } from '../../context/AuthContext';
 
 const NAV = [
     { label: 'Upload', icon: <CloudUpload />, path: '/dashboard/upload' },
     { label: 'Results', icon: <Assessment />, path: '/dashboard/results' },
+    { label: 'Assistant', icon: <AutoAwesome />, path: '/dashboard/assistant' }, // Full Page Link
     { label: 'History', icon: <History />, path: '/dashboard/history' },
     { label: 'Analytics', icon: <Analytics />, path: '/dashboard/analytics' },
     { label: 'Integrations', icon: <CloudSync />, path: '/dashboard/integrations' },
@@ -24,8 +26,19 @@ export default function Sidebar({ role }) {
     const navigate = useNavigate();
     const { pathname } = useLocation();
     const { user, logout } = useAuth();
+    // const [assistantExpanded, setAssistantExpanded] = useState(true); // Removed embedded state
 
     const isActive = (path) => pathname === path || pathname.startsWith(path + '/');
+
+    // Get results for context
+    const getResults = () => {
+        try {
+            const history = JSON.parse(localStorage.getItem('evalHistory') || '[]');
+            return history.length > 0 ? history[0].results : [];
+        } catch (e) {
+            return [];
+        }
+    };
 
     return (
         <Box
@@ -108,8 +121,10 @@ export default function Sidebar({ role }) {
                 ))}
             </List>
 
+            <Divider />
+
             {/* Bottom nav */}
-            <List sx={{ px: 1.5, pb: 1 }}>
+            <List sx={{ px: 1.5, py: 0.5 }}>
                 {BOTTOM.map(({ label, icon, path }) => (
                     <ListItemButton
                         key={path}

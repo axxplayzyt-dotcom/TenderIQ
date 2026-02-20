@@ -25,8 +25,8 @@ export default function ReviewDrawer({ open, onClose, tender }) {
         const fetchReviews = async () => {
             try {
                 // Read token fresh
-                const t = localStorage.getItem('token');
-                const res = await fetch(`http://localhost:8001/api/reviews/${tender.Bid_ID}`, {
+                const t = localStorage.getItem('auth_token');
+                const res = await fetch(`/api/reviews/${tender.Bid_ID}`, {
                     headers: { 'Authorization': t ? `Bearer ${t}` : '' }
                 });
                 if (res.ok) {
@@ -58,13 +58,13 @@ export default function ReviewDrawer({ open, onClose, tender }) {
         if (!comment.trim() && score === 0) return;
 
         try {
-            const t = localStorage.getItem('token');
+            const t = localStorage.getItem('auth_token');
             if (!t) {
                 alert("You must be logged in to post a review.");
                 return;
             }
 
-            const res = await fetch('http://localhost:8001/api/reviews', {
+            const res = await fetch('/api/reviews', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -81,7 +81,7 @@ export default function ReviewDrawer({ open, onClose, tender }) {
                 setComment('');
                 setScore(0);
                 // fetch immediately
-                const refresh = await fetch(`http://localhost:8001/api/reviews/${tender.Bid_ID}`);
+                const refresh = await fetch(`/api/reviews/${tender.Bid_ID}`);
                 if (refresh.ok) setReviews(await refresh.json());
             } else {
                 const err = await res.json();
@@ -89,7 +89,7 @@ export default function ReviewDrawer({ open, onClose, tender }) {
             }
         } catch (err) {
             console.error("Failed to post review", err);
-            alert("Network error. Please check if the backend server is running on port 8001.");
+            alert("Network error. Please check if the backend server is running.");
         }
     };
 
@@ -149,7 +149,7 @@ export default function ReviewDrawer({ open, onClose, tender }) {
                             }
                             secondary={
                                 <>
-                                    <Typography variant="body2" color="text.primary" component="span">
+                                    <Typography variant="body2" sx={{ color: 'black', fontWeight: 500 }} component="span">
                                         {msg.comment}
                                     </Typography>
                                     <Typography variant="caption" display="block" color="text.secondary" sx={{ mt: 0.5 }}>

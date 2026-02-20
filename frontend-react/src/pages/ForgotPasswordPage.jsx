@@ -13,17 +13,39 @@ export default function ForgotPasswordPage() {
     const [error, setError] = useState('');
     const [success, setSuccess] = useState(false);
     const [loading, setLoading] = useState(false);
+    const [resetLink, setResetLink] = useState('');
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
         if (!email.trim()) return setError('Email is required');
-        if (!/\S+@\S+\.\S+/.test(email)) return setError('Enter a valid email address');
 
         setLoading(true);
-        await new Promise((r) => setTimeout(r, 800));
-        setLoading(false);
-        setSuccess(true);
+        try {
+            const res = await fetch('/auth/forgot-password', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email })
+            });
+
+            const data = await res.json();
+
+            if (!res.ok) {
+                throw new Error(data.detail || 'Failed to send reset link');
+            }
+
+            setSuccess(true);
+            // In a real app, this would be emailed. For demo, we show it.
+            // Using a timeout to let the success state render first if needed, 
+            // but here we can just update the success message or use an alert.
+            // We'll update the success message below to include the link.
+            setResetLink(data.link);
+
+        } catch (err) {
+            setError(err.message);
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
@@ -43,7 +65,8 @@ export default function ForgotPasswordPage() {
                     {error && <Alert severity="error" sx={{ mb: 2, fontSize: '0.8125rem' }}>{error}</Alert>}
                     {success && (
                         <Alert severity="success" sx={{ mb: 2, fontSize: '0.8125rem' }}>
-                            Password reset link sent to <strong>{email}</strong>
+                            Password reset link generated!<br />
+                            <a href={resetLink} style={{ color: 'inherit' }}><strong>Click here to reset (Demo Link)</strong></a>
                         </Alert>
                     )}
 

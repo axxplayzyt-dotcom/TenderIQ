@@ -53,6 +53,8 @@ export default function Topbar({ mode, toggleTheme, title, subtitle }) {
                 <Chip label="⌘K" size="small" variant="outlined" sx={{ height: 20, fontSize: '0.625rem', borderColor: 'divider' }} />
             </Box>
 
+
+
             {/* Actions */}
             <Tooltip title="Notifications" arrow>
                 <IconButton size="small" sx={{ color: 'text.secondary' }}>

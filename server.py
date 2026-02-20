@@ -12,7 +12,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from inference_transformer import evaluate_bid, rank_bids
 from explainer import explain_ranking
-from auth import register_user, login_user, get_user_from_token, add_review, get_reviews, mock_sso_login
+from auth import register_user, login_user, get_user_from_token, add_review, get_reviews, mock_sso_login, generate_reset_link, reset_password
 
 app = FastAPI(
     title="AI Tender Evaluation Platform",
@@ -63,6 +63,30 @@ def auth_login(req: LoginRequest):
     result = login_user(req.email.strip().lower(), req.password)
     if "error" in result:
         raise HTTPException(status_code=401, detail=result["error"])
+    return result
+
+class ForgotRequest(BaseModel):
+    email: str
+
+@app.post("/auth/forgot-password")
+def auth_forgot(req: ForgotRequest):
+    result = generate_reset_link(req.email)
+    if "error" in result:
+        raise HTTPException(status_code=404, detail=result["error"])
+    return result
+
+class ResetPasswordRequest(BaseModel):
+    token: str
+    email: str
+    new_password: str
+
+@app.post("/auth/reset-password")
+def auth_reset_password(req: ResetPasswordRequest):
+    if not req.new_password or len(req.new_password) < 6:
+        raise HTTPException(status_code=400, detail="Password must be at least 6 characters")
+    result = reset_password(req.token, req.email.strip().lower(), req.new_password)
+    if "error" in result:
+        raise HTTPException(status_code=400, detail=result["error"])
     return result
 
 @app.post("/auth/sso/jan-parichay")
@@ -194,6 +218,23 @@ def explain(req: CompareRequest):
     """Compare two bids and return AI explanation."""
     explanation = explain_ranking(req.bid_a, req.bid_b)
     return {"explanation": explanation}
+
+
+# ── Decision Assistant ───────────────────────────────────────────────────────
+
+class AssistantQuery(BaseModel):
+    message: str
+    evaluation_data: list[dict]
+
+@app.post("/assistant-query")
+def assistant_query(req: AssistantQuery):
+    """
+    Mock AI Assistant for explaining tender results.
+    Analyses the evaluation data and user query to provide a structured response.
+    """
+    from assistant import generate_response
+    response = generate_response(req.message, req.evaluation_data)
+    return {"response": response}
 
 
 # ── Transformer-based evaluation ─────────────────────────────────────────────

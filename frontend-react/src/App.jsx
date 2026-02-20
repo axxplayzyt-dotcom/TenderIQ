@@ -9,12 +9,14 @@ import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
+import ResetPasswordPage from './pages/ResetPasswordPage';
 import UploadPage from './pages/UploadPage';
 import ResultsPage from './pages/ResultsPage';
 import HistoryPage from './pages/HistoryPage';
 import AnalyticsPage from './pages/AnalyticsPage';
 import SettingsPage from './pages/SettingsPage';
 import IntegrationsPage from './pages/IntegrationsPage';
+import AssistantPage from './pages/AssistantPage';
 
 // Layout
 import DashboardLayout from './components/layout/DashboardLayout';
@@ -90,8 +92,9 @@ function DashboardShell({ mode, toggleTheme }) {
                 <Route path="results" element={<ResultsPage results={results} role={role} />} />
                 <Route path="history" element={<HistoryPage onView={handleViewHistory} />} />
                 <Route path="analytics" element={<AnalyticsPage />} />
-                <Route path="settings" element={<SettingsPage mode={mode} toggleTheme={toggleTheme} role={role} onRoleChange={handleRoleChange} />} />
                 <Route path="integrations" element={<IntegrationsPage />} />
+                <Route path="assistant" element={<AssistantPage />} />
+                <Route path="settings" element={<SettingsPage mode={mode} toggleTheme={toggleTheme} role={role} onRoleChange={handleRoleChange} />} />
             </Routes>
         </DashboardLayout>
     );
@@ -121,6 +124,7 @@ export default function App() {
                         <Route path="/login" element={<LoginPage />} />
                         <Route path="/signup" element={<SignupPage />} />
                         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                        <Route path="/reset-password" element={<ResetPasswordPage />} />
                         <Route path="/dashboard/*" element={
                             <ProtectedRoute>
                                 <DashboardShell mode={mode} toggleTheme={toggleTheme} />

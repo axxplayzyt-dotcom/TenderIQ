@@ -37,15 +37,19 @@ export default function LoginPage() {
 
     const handleSSO = async () => {
         setLoading(true);
+        setError('');
         try {
-            const res = await fetch('http://localhost:8001/auth/sso/jan-parichay', { method: 'POST' });
-            if (!res.ok) throw new Error("SSO Failed");
+            const res = await fetch('/auth/sso/jan-parichay', { method: 'POST' });
+            if (!res.ok) {
+                const err = await res.json();
+                throw new Error(err.detail || "SSO Failed");
+            }
             const data = await res.json();
             setAuth(data.user, data.token);
             navigate('/dashboard/upload');
         } catch (err) {
             console.error(err);
-            setError("Jan Parichay SSO unavailable (Backend offline?)");
+            setError(err.message || "Jan Parichay SSO unavailable (Backend offline?)");
         } finally {
             setLoading(false);
         }

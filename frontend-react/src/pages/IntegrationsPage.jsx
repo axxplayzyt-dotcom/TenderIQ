@@ -87,7 +87,7 @@ export default function IntegrationsPage() {
         setError('');
         setResult(null);
         try {
-            const res = await fetch(`http://localhost:8001${selected.apiPath}${query}`);
+            const res = await fetch(`${selected.apiPath}${query}`);
             if (!res.ok) throw new Error("Lookup failed");
             const data = await res.json();
             if (data.error) throw new Error(data.error);

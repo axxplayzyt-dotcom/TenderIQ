@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 
-const API = 'http://localhost:8002';
+const API = '';
 
 const AuthContext = createContext(null);
 
@@ -99,13 +99,19 @@ export function AuthProvider({ children }) {
         return data;
     }, []);
 
+    const setAuth = useCallback((userData, authToken) => {
+        localStorage.setItem('auth_token', authToken);
+        setToken(authToken);
+        setUser(userData);
+    }, []);
+
     const logout = useCallback(() => {
         localStorage.removeItem('auth_token');
         setToken(null);
         setUser(null);
     }, []);
 
-    const value = { user, token, loading, login, register, googleLogin, logout, isAuthenticated: !!user };
+    const value = { user, token, loading, login, register, googleLogin, logout, setAuth, isAuthenticated: !!user };
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

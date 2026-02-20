@@ -170,6 +170,45 @@ def get_user_from_token(token: str) -> dict | None:
         "email": payload["email"],
     }
 
+def generate_reset_link(email: str) -> dict:
+    """Generate a demo reset link for the user."""
+    conn = _get_db()
+    row = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+    conn.close()
+    
+    if not row:
+        return {"error": "No account found with this email"}
+    
+    # In a real app, generate a secure token and email it.
+    # For demo, return the link to the frontend.
+    token = f"reset-token-{int(time.time())}"
+    link = f"http://localhost:5173/reset-password?token={token}"
+    
+    print(f"PASSWORD RESET LINK for {email}: {link}")
+    return {"status": "success", "link": link}
+
+
+def reset_password(token: str, email: str, new_password: str) -> dict:
+    """Reset password using a demo reset token."""
+    if not token or not token.startswith("reset-token-"):
+        return {"error": "Invalid or expired reset token"}
+
+    conn = _get_db()
+    row = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+    if not row:
+        conn.close()
+        return {"error": "No account found with this email"}
+
+    if row["provider"] != "local":
+        conn.close()
+        return {"error": f"This account uses {row['provider']} login. Password cannot be reset."}
+
+    hashed = hash_password(new_password)
+    conn.execute("UPDATE users SET password = ? WHERE email = ?", (hashed, email))
+    conn.commit()
+    conn.close()
+    return {"status": "success"}
+
 
 def mock_sso_login() -> dict:
     """Simulate SSO login for Jan Parichay. Creates/Logs in a demo officer."""
